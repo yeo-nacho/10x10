@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>구구단 게임</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Gothic:wght@400;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #ff6b6b;
+    --primary-dark: #e85555;
+    --secondary: #ffd93d;
+    --success: #6bcb77;
+    --danger: #ff6b6b;
+    --info: #4d96ff;
+    --purple: #c77dff;
+    --bg: #fff9f0;
+    --surface: #ffffff;
+    --surface2: #fff3e0;
+    --text: #3d2c00;
+    --text-muted: #a08060;
+    --border: #ffd6a5;
+    --cloud: #fffde7;
+  }
+
+  body {
+    font-family: 'Nanum Gothic', sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 20%, #ffe0e080 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, #d0f0ff80 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, #fff9c480 0%, transparent 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff);
+    background-size: 300% 300%;
+    animation: rainbowShift 6s ease infinite;
+    padding: 14px 16px 10px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 0 rgba(0,0,0,.08);
+  }
+
+  @keyframes rainbowShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .site-title {
+    font-family: 'Gaegu', cursive;
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 2px 2px 0 rgba(0,0,0,.15);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    padding: 9px 20px;
+    border: 3px solid rgba(255,255,255,.6);
+    border-radius: 50px;
+    background: rgba(255,255,255,.25);
+    color: #fff;
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    text-shadow: 1px 1px 0 rgba(0,0,0,.1);
+  }
+
+  .nav-btn.active {
+    background: #fff;
+    color: var(--primary);
+    border-color: #fff;
+    box-shadow: 0 4px 0 rgba(0,0,0,.12);
+    transform: translateY(-2px);
+  }
+
+  .nav-btn:hover:not(.active) {
+    background: rgba(255,255,255,.45);
+    transform: translateY(-1px);
+  }
+
+  /* ── MAIN ── */
+  main {
+    width: 100%;
+    max-width: 900px;
+    padding: 28px 16px 80px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  h2 {
+    font-family: 'Gaegu', cursive;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+    text-shadow: 2px 2px 0 #ffd6a5;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 16px;
+    margin-bottom: 22px;
+  }
+
+  /* ── TABLE SELECTOR ── */
+  .table-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .table-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Gaegu', cursive;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 0 var(--border);
+  }
+
+  .table-btn.active {
+    background: var(--primary);
+    border-color: var(--primary-dark);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--primary-dark);
+    transform: translateY(-2px);
+  }
+
+  .table-btn:hover:not(.active) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--border);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* ── VISUALIZATION ── */
+  #viz-area {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 6px 0 var(--border);
+  }
+
+  .viz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .viz-equation {
+    font-family: 'Gaegu', cursive;
+    font-size: 44px;
+    font-weight: 700;
+  }
+
+  .viz-equation .op { color: var(--info); margin: 0 6px; }
+  .viz-equation .eq { color: var(--text-muted); margin: 0 6px; }
+  .viz-equation .ans { color: var(--success); }
+
+  .viz-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 16px;
+  }
+
+  #block-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .block-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .block {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    box-shadow: 0 3px 0 rgba(0,0,0,.15);
+  }
+
+  .block.new {
+    animation: popIn .28s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.3) rotate(-10deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .col-label-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .col-label {
+    width: 28px;
+    text-align: center;
+    font-family: 'Gaegu', cursive;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .row-label {
+    font-family: 'Gaegu', cursive;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-muted);
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+    padding-right: 4px;
+  }
+
+  .viz-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 13px 30px;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .15s;
+    box-shadow: 0 4px 0 rgba(0,0,0,.15);
+    position: relative;
+    top: 0;
+  }
+
+  .btn:active { top: 3px; box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--primary-dark);
+  }
+
+  .btn-primary:hover { background: #ff8080; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--border);
+    box-shadow: 0 4px 0 var(--border);
+  }
+
+  .btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+  .btn-yellow {
+    background: var(--secondary);
+    color: var(--text);
+    box-shadow: 0 4px 0 #e6b800;
+  }
+
+  .btn-yellow:hover { background: #ffe066; }
+
+  /* ── TABLE CARDS ── */
+  .all-table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .table-card {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all .2s;
+    box-shadow: 0 5px 0 var(--border);
+  }
+
+  .table-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 0 var(--border);
+    border-color: var(--primary);
+  }
+
+  .table-card h3 {
+    font-family: 'Gaegu', cursive;
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+
+  .table-card p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+
+  /* ── QUIZ CARD ── */
+  .quiz-card {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 28px;
+    padding: 32px 28px;
+    text-align: center;
+    box-shadow: 0 6px 0 var(--border);
+  }
+
+  .quiz-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 14px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcb77);
+    background-size: 200% 100%;
+    border-radius: 99px;
+    transition: width .4s ease;
+    animation: progressShimmer 2s linear infinite;
+  }
+
+  @keyframes progressShimmer {
+    0%   { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+
+  .progress-text {
+    font-family: 'Gaegu', cursive;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .score-badge {
+    background: var(--secondary);
+    border: 2px solid #e6b800;
+    border-radius: 50px;
+    padding: 4px 14px;
+    font-family: 'Gaegu', cursive;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    box-shadow: 0 3px 0 #e6b800;
+  }
+
+  .quiz-question {
+    font-family: 'Gaegu', cursive;
+    font-size: 72px;
+    font-weight: 700;
+    margin: 12px 0 28px;
+    line-height: 1;
+  }
+
+  .quiz-question .q-num { color: var(--primary); }
+  .quiz-question .q-op  { color: var(--info); margin: 0 10px; }
+  .quiz-question .q-mark {
+    color: var(--secondary);
+    display: inline-block;
+    animation: wobble 0.8s ease infinite;
+    text-shadow: 2px 2px 0 #e6b800;
+  }
+
+  @keyframes wobble {
+    0%,100% { transform: rotate(-5deg) scale(1); }
+    50%      { transform: rotate(5deg) scale(1.1); }
+  }
+
+  /* 4-choice */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  .choice-btn {
+    padding: 18px;
+    border-radius: 20px;
+    border: 3px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'Gaegu', cursive;
+    font-size: 32px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+    box-shadow: 0 5px 0 var(--border);
+    position: relative;
+    top: 0;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--info);
+    background: #e8f4ff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 #b3d4f5;
+  }
+
+  .choice-btn:active:not(:disabled) {
+    top: 4px;
+    box-shadow: 0 1px 0 var(--border);
+  }
+
+  .choice-btn.correct {
+    background: #d4f5dc;
+    border-color: var(--success);
+    color: #2e7d44;
+    box-shadow: 0 5px 0 #4caf68;
+  }
+
+  .choice-btn.wrong {
+    background: #ffe0e0;
+    border-color: var(--danger);
+    color: #b83232;
+    box-shadow: 0 5px 0 #d44;
+  }
+
+  .choice-btn:disabled { cursor: default; }
+
+  /* Subjective */
+  .subjective-form {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0 auto;
+    max-width: 400px;
+  }
+
+  .answer-input {
+    width: 150px;
+    padding: 16px 20px;
+    border-radius: 20px;
+    border: 3px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'Gaegu', cursive;
+    font-size: 42px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: all .2s;
+    box-shadow: 0 4px 0 var(--border) inset;
+  }
+
+  .answer-input:focus {
+    border-color: var(--info);
+    background: #f0f8ff;
+    box-shadow: 0 0 0 4px rgba(77,150,255,.15), 0 4px 0 #b3d4f5 inset;
+  }
+
+  .answer-input.correct {
+    border-color: var(--success);
+    background: #d4f5dc;
+    color: #2e7d44;
+  }
+
+  .answer-input.wrong {
+    border-color: var(--danger);
+    background: #ffe0e0;
+    color: #b83232;
+    animation: shake .35s ease;
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-8px); }
+    40%     { transform: translateX(8px); }
+    60%     { transform: translateX(-5px); }
+    80%     { transform: translateX(5px); }
+  }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 18px;
+    font-family: 'Gaegu', cursive;
+    font-size: 26px;
+    font-weight: 700;
+    min-height: 32px;
+  }
+
+  .feedback.correct { color: var(--success); }
+  .feedback.wrong   { color: var(--danger); }
+
+  /* Result */
+  .result-card {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 28px;
+    padding: 48px 28px;
+    text-align: center;
+    box-shadow: 0 6px 0 var(--border);
+  }
+
+  .result-emoji {
+    font-size: 72px;
+    margin-bottom: 12px;
+    display: block;
+    animation: bounceIn .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+
+  @keyframes bounceIn {
+    from { transform: scale(0) rotate(-20deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg);   opacity: 1; }
+  }
+
+  .result-score {
+    font-family: 'Gaegu', cursive;
+    font-size: 72px;
+    font-weight: 700;
+    color: var(--primary);
+    text-shadow: 3px 3px 0 #ffd6a5;
+    margin-bottom: 6px;
+  }
+
+  .result-msg {
+    color: var(--text-muted);
+    font-size: 18px;
+    margin-bottom: 28px;
+  }
+
+  .wrong-list {
+    text-align: left;
+    background: #fff8f0;
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 24px;
+  }
+
+  .wrong-list h4 {
+    font-family: 'Gaegu', cursive;
+    font-size: 20px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .wrong-item {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 16px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .wrong-item:last-child { border-bottom: none; }
+
+  .wrong-item .eq-text  { flex: 1; font-weight: 700; }
+  .wrong-item .your-ans { color: var(--danger); font-weight: 700; }
+  .wrong-item .right-ans { color: var(--success); font-weight: 700; }
+
+  /* mode config */
+  .mode-config {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 0 var(--border);
+  }
+
+  .mode-config h3 {
+    font-family: 'Gaegu', cursive;
+    font-size: 22px;
+    margin-bottom: 14px;
+    color: var(--text-muted);
+  }
+
+  .range-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .range-row label {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 72px;
+  }
+
+  .select-input {
+    padding: 9px 14px;
+    border-radius: 50px;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .select-input:focus { border-color: var(--primary); }
+
+  /* flash */
+  @keyframes flashCorrect {
+    0%   { background: #d4f5dc; }
+    100% { background: var(--surface); }
+  }
+
+  @keyframes flashWrong {
+    0%   { background: #ffe0e0; }
+    100% { background: var(--surface); }
+  }
+
+  .quiz-card.flash-correct { animation: flashCorrect .5s ease; }
+  .quiz-card.flash-wrong   { animation: flashWrong   .5s ease; }
+
+  /* deco dots in bg */
+  body::before {
+    content: '⭐🌟✨⭐🌟✨⭐🌟✨⭐🌟✨⭐🌟';
+    position: fixed;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    font-size: 18px;
+    letter-spacing: 28px;
+    opacity: .07;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* responsive */
+  @media(max-width: 520px) {
+    .quiz-question { font-size: 52px; }
+    .choices { gap: 8px; }
+    .choice-btn { padding: 14px; font-size: 26px; }
+    .block { width: 22px; height: 22px; }
+    .site-title { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="site-title">🌈 구구단 나라 🌈</div>
+  <nav>
+    <button class="nav-btn active" data-screen="viz">🔢 구구단 외우기</button>
+    <button class="nav-btn" data-screen="quiz4">🎯 고르기 문제!</button>
+    <button class="nav-btn" data-screen="quiz-subj">✏️ 써보기 문제!</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ══ VISUALIZATION SCREEN ══ -->
+  <div id="screen-viz" class="screen active">
+    <h2>🔢 블록으로 보는 구구단!</h2>
+    <p class="subtitle">블록을 세어보면 곱셈이 왜 넓이인지 알 수 있어요 😊</p>
+
+    <div id="viz-overview">
+      <p style="color:var(--text-muted);font-size:16px;margin-bottom:16px;">👇 단을 골라서 블록으로 확인하거나, 아래 카드를 눌러보세요!</p>
+      <div class="table-selector" id="viz-table-sel"></div>
+      <div class="all-table-grid" id="all-table-cards"></div>
+    </div>
+
+    <div id="viz-detail" style="display:none;">
+      <div class="viz-controls" style="margin-bottom:20px;">
+        <button class="btn btn-ghost" id="viz-back">👈 목록으로</button>
+        <button class="btn btn-ghost" id="viz-prev">⬅️ 이전</button>
+        <button class="btn btn-primary" id="viz-next">다음 ➡️</button>
+        <button class="btn btn-yellow" id="viz-autoplay">▶ 자동재생</button>
+      </div>
+      <div id="viz-area">
+        <div class="viz-header">
+          <div class="viz-equation" id="viz-eq">3 × 4 = 12</div>
+          <div class="viz-desc" id="viz-desc">가로 3 × 세로 4 = 12개의 블록</div>
+        </div>
+        <div id="block-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ QUIZ 4-CHOICE SCREEN ══ -->
+  <div id="screen-quiz4" class="screen">
+    <h2>🎯 정답을 골라봐요!</h2>
+    <p class="subtitle">네 개 중에서 맞는 답을 찾아보세요 😄</p>
+
+    <div id="q4-config" class="mode-config">
+      <h3>문제 설정</h3>
+      <div class="range-row">
+        <label>단 범위</label>
+        <select class="select-input" id="q4-from">
+          <option value="1">1단</option><option value="2">2단</option>
+          <option value="3">3단</option><option value="4">4단</option>
+          <option value="5">5단</option><option value="6">6단</option>
+          <option value="7">7단</option><option value="8">8단</option>
+          <option value="9">9단</option><option value="10">10단</option>
+        </select>
+        <span style="color:var(--text-muted)">~</span>
+        <select class="select-input" id="q4-to">
+          <option value="1">1단</option><option value="2">2단</option>
+          <option value="3">3단</option><option value="4">4단</option>
+          <option value="5">5단</option><option value="6">6단</option>
+          <option value="7">7단</option><option value="8">8단</option>
+          <option value="9">9단</option><option value="10" selected>10단</option>
+        </select>
+        <select class="select-input" id="q4-count">
+          <option value="10">10문제</option>
+          <option value="20">20문제</option>
+          <option value="30">30문제</option>
+          <option value="100">전체(100)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="q4-start">🚀 시작!</button>
+    </div>
+
+    <div id="q4-game" style="display:none;">
+      <div class="quiz-card" id="q4-card">
+        <div class="quiz-progress">
+          <div class="progress-bar"><div class="progress-fill" id="q4-prog"></div></div>
+          <span class="progress-text" id="q4-prog-text">1/10</span>
+          <span class="score-badge" id="q4-score">0점</span>
+        </div>
+        <div class="quiz-question" id="q4-question"></div>
+        <div class="choices" id="q4-choices"></div>
+        <div class="feedback" id="q4-feedback"></div>
+      </div>
+    </div>
+
+    <div id="q4-result" style="display:none;"></div>
+  </div>
+
+  <!-- ══ SUBJECTIVE SCREEN ══ -->
+  <div id="screen-quiz-subj" class="screen">
+    <h2>✏️ 직접 써봐요!</h2>
+    <p class="subtitle">답을 직접 숫자로 입력해보세요 🖊️</p>
+
+    <div id="qs-config" class="mode-config">
+      <h3>문제 설정</h3>
+      <div class="range-row">
+        <label>단 범위</label>
+        <select class="select-input" id="qs-from">
+          <option value="1">1단</option><option value="2">2단</option>
+          <option value="3">3단</option><option value="4">4단</option>
+          <option value="5">5단</option><option value="6">6단</option>
+          <option value="7">7단</option><option value="8">8단</option>
+          <option value="9">9단</option><option value="10">10단</option>
+        </select>
+        <span style="color:var(--text-muted)">~</span>
+        <select class="select-input" id="qs-to">
+          <option value="1">1단</option><option value="2">2단</option>
+          <option value="3">3단</option><option value="4">4단</option>
+          <option value="5">5단</option><option value="6">6단</option>
+          <option value="7">7단</option><option value="8">8단</option>
+          <option value="9">9단</option><option value="10" selected>10단</option>
+        </select>
+        <select class="select-input" id="qs-count">
+          <option value="10">10문제</option>
+          <option value="20">20문제</option>
+          <option value="30">30문제</option>
+          <option value="100">전체(100)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="qs-start">🚀 시작!</button>
+    </div>
+
+    <div id="qs-game" style="display:none;">
+      <div class="quiz-card" id="qs-card">
+        <div class="quiz-progress">
+          <div class="progress-bar"><div class="progress-fill" id="qs-prog"></div></div>
+          <span class="progress-text" id="qs-prog-text">1/10</span>
+          <span class="score-badge" id="qs-score">0점</span>
+        </div>
+        <div class="quiz-question" id="qs-question"></div>
+        <div class="subjective-form">
+          <input type="number" class="answer-input" id="qs-input" placeholder="?" min="1" max="100" autocomplete="off">
+          <button class="btn btn-primary" id="qs-submit">확인</button>
+        </div>
+        <div class="feedback" id="qs-feedback"></div>
+      </div>
+    </div>
+
+    <div id="qs-result" style="display:none;"></div>
+  </div>
+
+</main>
+
+<script>
+// ─────────────────────────────────────────
+// UTILITIES
+// ─────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const COLORS = ['#6c63ff','#a855f7','#ec4899','#f59e0b','#22c55e','#06b6d4','#3b82f6','#f43f5e','#84cc16','#fb923c'];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function generateQuestions(from, to, count) {
+  const pool = [];
+  for (let a = from; a <= to; a++) {
+    for (let b = 1; b <= 10; b++) {
+      pool.push({ a, b, ans: a * b });
+    }
+  }
+  const shuffled = shuffle(pool);
+  return shuffled.slice(0, Math.min(count, shuffled.length));
+}
+
+function wrongChoices(correct, count = 3) {
+  const set = new Set([correct]);
+  while (set.size < count + 1) {
+    const delta = Math.floor(Math.random() * 18) - 9;
+    const v = correct + delta;
+    if (v > 0 && v !== correct) set.add(v);
+  }
+  return [...set].filter(v => v !== correct).slice(0, count);
+}
+
+function resultHTML(score, total, wrongs, restartId) {
+  const pct = Math.round(score / total * 100);
+  const emoji = pct === 100 ? '🏆' : pct >= 80 ? '🎉' : pct >= 60 ? '😊' : '💪';
+  const msg = pct === 100 ? '완벽해요! 구구단 마스터!' : pct >= 80 ? '아주 잘했어요!' : pct >= 60 ? '잘 했어요, 더 연습해봐요!' : '조금 더 연습이 필요해요!';
+
+  let wrongHTML = '';
+  if (wrongs.length) {
+    const items = wrongs.map(w =>
+      `<div class="wrong-item">
+        <span class="eq-text">${w.a} × ${w.b} = ?</span>
+        <span class="your-ans">내 답: ${w.yours}</span>
+        <span class="right-ans">정답: ${w.ans}</span>
+      </div>`
+    ).join('');
+    wrongHTML = `<div class="wrong-list"><h4>틀린 문제 (${wrongs.length}개)</h4>${items}</div>`;
+  }
+
+  return `
+    <div class="result-card">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-score">${score} / ${total}점</div>
+      <div class="result-msg">${msg} (정답률 ${pct}%)</div>
+      ${wrongHTML}
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="${restartId}">🔄 다시 도전!</button>
+        <button class="btn btn-ghost" id="${restartId}-config">⚙️ 설정 변경</button>
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    $('screen-' + btn.dataset.screen).classList.add('active');
+  });
+});
+
+// ─────────────────────────────────────────
+// VISUALIZATION
+// ─────────────────────────────────────────
+let vizTable = 3, vizMult = 1, vizAuto = null;
+
+function buildViz(a, b) {
+  const grid = $('block-grid');
+  grid.innerHTML = '';
+  const color = COLORS[(a - 1) % COLORS.length];
+
+  // 가로축 숫자 행
+  const colLabelRow = document.createElement('div');
+  colLabelRow.className = 'col-label-row';
+  const spacer = document.createElement('div');
+  spacer.style.width = '28px';
+  spacer.style.flexShrink = '0';
+  colLabelRow.appendChild(spacer);
+  for (let col = 1; col <= a; col++) {
+    const lbl = document.createElement('div');
+    lbl.className = 'col-label';
+    lbl.textContent = col;
+    colLabelRow.appendChild(lbl);
+  }
+  grid.appendChild(colLabelRow);
+
+  for (let row = 1; row <= b; row++) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'block-row';
+
+    const lbl = document.createElement('div');
+    lbl.className = 'row-label';
+    lbl.textContent = row;
+    rowEl.appendChild(lbl);
+
+    for (let col = 1; col <= a; col++) {
+      const blk = document.createElement('div');
+      blk.className = 'block new';
+      blk.style.background = color;
+      blk.style.opacity = '0.85';
+      blk.style.animationDelay = (row * a + col) * 12 + 'ms';
+      rowEl.appendChild(blk);
+    }
+    grid.appendChild(rowEl);
+  }
+
+  $('viz-eq').innerHTML =
+    `<span style="color:${color}">${a}</span>` +
+    `<span class="op">×</span>` +
+    `<span style="color:${color}">${b}</span>` +
+    `<span class="eq">=</span>` +
+    `<span class="ans">${a * b}</span>`;
+
+  $('viz-desc').textContent = `가로 ${a}칸 × 세로 ${b}칸 = ${a * b}개의 블록`;
+}
+
+function buildTableSelector() {
+  const sel = $('viz-table-sel');
+  sel.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'table-btn' + (i === vizTable ? ' active' : '');
+    btn.textContent = i;
+    btn.addEventListener('click', () => {
+      vizTable = i;
+      vizMult = 1;
+      document.querySelectorAll('#viz-table-sel .table-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      showVizDetail();
+    });
+    sel.appendChild(btn);
+  }
+}
+
+function buildAllCards() {
+  const container = $('all-table-cards');
+  container.innerHTML = '';
+  for (let a = 1; a <= 10; a++) {
+    const card = document.createElement('div');
+    card.className = 'table-card';
+    let rows = '';
+    for (let b = 1; b <= 10; b++) rows += `${a} × ${b} = ${a * b}<br>`;
+    card.innerHTML = `<h3>${a}단</h3><p>${rows}</p>`;
+    const captured = a;
+    card.addEventListener('click', () => {
+      vizTable = captured;
+      vizMult = 1;
+      document.querySelectorAll('#viz-table-sel .table-btn').forEach((b, i) => {
+        b.classList.toggle('active', i + 1 === captured);
+      });
+      showVizDetail();
+    });
+    container.appendChild(card);
+  }
+}
+
+function showVizDetail() {
+  $('viz-overview').style.display = 'none';
+  $('viz-detail').style.display = '';
+  buildViz(vizTable, vizMult);
+}
+
+function showVizOverview() {
+  clearAutoplay();
+  $('viz-detail').style.display = 'none';
+  $('viz-overview').style.display = '';
+}
+
+function clearAutoplay() {
+  if (vizAuto) { clearInterval(vizAuto); vizAuto = null; }
+  $('viz-autoplay').textContent = '▶ 자동재생';
+}
+
+buildTableSelector();
+buildAllCards();
+
+$('viz-back').addEventListener('click', showVizOverview);
+
+$('viz-prev').addEventListener('click', () => {
+  clearAutoplay();
+  if (vizMult > 1) { vizMult--; buildViz(vizTable, vizMult); }
+});
+
+$('viz-next').addEventListener('click', () => {
+  clearAutoplay();
+  if (vizMult < 10) { vizMult++; buildViz(vizTable, vizMult); }
+});
+
+$('viz-autoplay').addEventListener('click', () => {
+  if (vizAuto) {
+    clearAutoplay();
+  } else {
+    $('viz-autoplay').textContent = '⏹ 정지';
+    vizAuto = setInterval(() => {
+      vizMult++;
+      if (vizMult > 10) {
+        vizTable = vizTable < 10 ? vizTable + 1 : 1;
+        vizMult = 1;
+        document.querySelectorAll('#viz-table-sel .table-btn').forEach((b, i) => {
+          b.classList.toggle('active', i + 1 === vizTable);
+        });
+      }
+      buildViz(vizTable, vizMult);
+    }, 900);
+  }
+});
+
+// ─────────────────────────────────────────
+// 4-CHOICE QUIZ
+// ─────────────────────────────────────────
+let q4State = null;
+
+function startQ4() {
+  const from = parseInt($('q4-from').value);
+  const to   = parseInt($('q4-to').value);
+  const count = parseInt($('q4-count').value);
+  const questions = generateQuestions(Math.min(from,to), Math.max(from,to), count);
+
+  q4State = { questions, idx: 0, score: 0, wrongs: [], answered: false };
+  $('q4-config').style.display = 'none';
+  $('q4-result').style.display = 'none';
+  $('q4-game').style.display = '';
+  renderQ4();
+}
+
+function renderQ4() {
+  const { questions, idx, score } = q4State;
+  const q = questions[idx];
+  const total = questions.length;
+
+  $('q4-prog').style.width = (idx / total * 100) + '%';
+  $('q4-prog-text').textContent = `${idx + 1} / ${total}`;
+  $('q4-score').textContent = `${score}점`;
+
+  $('q4-question').innerHTML =
+    `<span class="q-num">${q.a}</span>` +
+    `<span class="q-op">×</span>` +
+    `<span class="q-num">${q.b}</span>` +
+    `<span class="q-op">=</span>` +
+    `<span class="q-mark">?</span>`;
+
+  $('q4-feedback').textContent = '';
+  $('q4-feedback').className = 'feedback';
+
+  const wrongs = wrongChoices(q.ans, 3);
+  const opts = shuffle([q.ans, ...wrongs]);
+
+  const container = $('q4-choices');
+  container.innerHTML = '';
+  opts.forEach(val => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = val;
+    btn.addEventListener('click', () => answerQ4(val, btn));
+    container.appendChild(btn);
+  });
+  q4State.answered = false;
+}
+
+function answerQ4(val, btn) {
+  if (q4State.answered) return;
+  q4State.answered = true;
+
+  const q = q4State.questions[q4State.idx];
+  const correct = val === q.ans;
+
+  document.querySelectorAll('#q4-choices .choice-btn').forEach(b => {
+    b.disabled = true;
+    if (parseInt(b.textContent) === q.ans) b.classList.add('correct');
+  });
+
+  if (correct) {
+    q4State.score++;
+    btn.classList.add('correct');
+    $('q4-feedback').textContent = '정답! 🎉';
+    $('q4-feedback').className = 'feedback correct';
+    flashCard('q4-card', 'correct');
+  } else {
+    btn.classList.add('wrong');
+    $('q4-feedback').textContent = `틀렸어요. 정답은 ${q.ans}`;
+    $('q4-feedback').className = 'feedback wrong';
+    q4State.wrongs.push({ ...q, yours: val });
+    flashCard('q4-card', 'wrong');
+  }
+
+  setTimeout(nextQ4, 1200);
+}
+
+function nextQ4() {
+  q4State.idx++;
+  if (q4State.idx >= q4State.questions.length) {
+    showQ4Result();
+  } else {
+    renderQ4();
+  }
+}
+
+function showQ4Result() {
+  $('q4-game').style.display = 'none';
+  const el = $('q4-result');
+  el.style.display = '';
+  el.innerHTML = resultHTML(q4State.score, q4State.questions.length, q4State.wrongs, 'q4-restart');
+  $('q4-restart').addEventListener('click', startQ4);
+  $('q4-restart-config').addEventListener('click', () => {
+    el.style.display = 'none';
+    $('q4-config').style.display = '';
+  });
+}
+
+$('q4-start').addEventListener('click', startQ4);
+
+// ─────────────────────────────────────────
+// SUBJECTIVE QUIZ
+// ─────────────────────────────────────────
+let qsState = null;
+
+function startQS() {
+  const from = parseInt($('qs-from').value);
+  const to   = parseInt($('qs-to').value);
+  const count = parseInt($('qs-count').value);
+  const questions = generateQuestions(Math.min(from,to), Math.max(from,to), count);
+
+  qsState = { questions, idx: 0, score: 0, wrongs: [], answered: false };
+  $('qs-config').style.display = 'none';
+  $('qs-result').style.display = 'none';
+  $('qs-game').style.display = '';
+  renderQS();
+}
+
+function renderQS() {
+  const { questions, idx, score } = qsState;
+  const q = questions[idx];
+  const total = questions.length;
+
+  $('qs-prog').style.width = (idx / total * 100) + '%';
+  $('qs-prog-text').textContent = `${idx + 1} / ${total}`;
+  $('qs-score').textContent = `${score}점`;
+
+  $('qs-question').innerHTML =
+    `<span class="q-num">${q.a}</span>` +
+    `<span class="q-op">×</span>` +
+    `<span class="q-num">${q.b}</span>` +
+    `<span class="q-op">=</span>` +
+    `<span class="q-mark">?</span>`;
+
+  const input = $('qs-input');
+  input.value = '';
+  input.className = 'answer-input';
+  input.disabled = false;
+  input.focus();
+
+  $('qs-feedback').textContent = '';
+  $('qs-feedback').className = 'feedback';
+  qsState.answered = false;
+}
+
+function submitQS() {
+  if (qsState.answered) return;
+  const input = $('qs-input');
+  const val = parseInt(input.value);
+  if (!val || isNaN(val)) return;
+
+  qsState.answered = true;
+  input.disabled = true;
+
+  const q = qsState.questions[qsState.idx];
+  const correct = val === q.ans;
+
+  if (correct) {
+    qsState.score++;
+    input.classList.add('correct');
+    $('qs-feedback').textContent = '정답! 🎉';
+    $('qs-feedback').className = 'feedback correct';
+    flashCard('qs-card', 'correct');
+  } else {
+    input.classList.add('wrong');
+    $('qs-feedback').textContent = `틀렸어요! 정답은 ${q.ans}`;
+    $('qs-feedback').className = 'feedback wrong';
+    qsState.wrongs.push({ ...q, yours: val });
+    flashCard('qs-card', 'wrong');
+  }
+
+  setTimeout(nextQS, 1200);
+}
+
+function nextQS() {
+  qsState.idx++;
+  if (qsState.idx >= qsState.questions.length) {
+    showQSResult();
+  } else {
+    renderQS();
+  }
+}
+
+function showQSResult() {
+  $('qs-game').style.display = 'none';
+  const el = $('qs-result');
+  el.style.display = '';
+  el.innerHTML = resultHTML(qsState.score, qsState.questions.length, qsState.wrongs, 'qs-restart');
+  $('qs-restart').addEventListener('click', startQS);
+  $('qs-restart-config').addEventListener('click', () => {
+    el.style.display = 'none';
+    $('qs-config').style.display = '';
+  });
+}
+
+$('qs-start').addEventListener('click', startQS);
+$('qs-submit').addEventListener('click', submitQS);
+$('qs-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitQS(); });
+
+// ─────────────────────────────────────────
+// HELPER
+// ─────────────────────────────────────────
+function flashCard(id, type) {
+  const card = $(id);
+  card.classList.remove('flash-correct', 'flash-wrong');
+  void card.offsetWidth;
+  card.classList.add(`flash-${type}`);
+}
+</script>
+</body>
+</html>
